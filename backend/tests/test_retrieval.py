@@ -52,6 +52,44 @@ class RetrievalTests(unittest.TestCase):
         self.assertIn("international", result.normalized_query)
         self.assertIn("fee cost", result.normalized_query)
 
+    def test_power_bank_baggage_terms_expand_for_swahili_and_mixed_queries(self):
+        cases = (
+            (
+                "Je, ninaweza kuweka power bank kwenye mzigo wangu wa "
+                "kupakiwa kwenye ndege ya Kenya Airways?",
+                "sw",
+                ("baggage allowance", "checked baggage", "battery"),
+            ),
+            (
+                "Je, can I put a power bank kwenye checked baggage yangu?",
+                "mixed",
+                ("battery",),
+            ),
+        )
+
+        for question, language, concepts in cases:
+            with self.subTest(language=language):
+                result = self.service.retrieve(
+                    RetrievalRequest(
+                        question=question,
+                        language=language,
+                    ),
+                )
+                for concept in concepts:
+                    self.assertIn(concept, result.normalized_query)
+
+    def test_english_power_bank_query_is_not_rewritten(self):
+        question = (
+            "Can I carry a power bank in checked baggage on a "
+            "Kenya Airways flight?"
+        )
+
+        result = self.service.retrieve(
+            RetrievalRequest(question=question, language="en"),
+        )
+
+        self.assertEqual(result.normalized_query, question)
+
     def test_unspecified_language_is_unknown_without_guessing(self):
         for question in ("Hello", "Habari", "Hello habari"):
             result = self.service.retrieve(RetrievalRequest(question=question))

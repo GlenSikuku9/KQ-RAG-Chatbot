@@ -7,6 +7,7 @@ import {
 } from "react";
 
 import {
+  adminDeleteSupportRequest,
   adminAcceptSupportRequest,
   adminConvertSupportRequest,
   adminGetSupportAvailability,
@@ -18,6 +19,7 @@ import {
   adminSupportRequests,
   adminSupportSummary,
 } from "../../api";
+import { Trash2 } from "lucide-react";
 import { FormattedAnswer } from "../../components/FormattedAnswer";
 import { Pagination, TableLoadingRows } from "../components/Pagination";
 import { AdminNotice } from "../components/AdminNotice";
@@ -90,6 +92,7 @@ function SupportWorkspace({
   const [message, setMessage] = useState("");
   const [state, setState] = useState("loading");
   const [error, setError] = useState(null);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -159,6 +162,22 @@ function SupportWorkspace({
     } catch (reason) {
       setError(reason.message);
       setState("error");
+    }
+  }
+
+  async function deleteRequest() {
+    if (state === "saving") return;
+    setState("saving");
+    setError(null);
+    try {
+      await adminDeleteSupportRequest(user, requestId);
+      setConfirmingDelete(false);
+      await onChanged();
+      onClose();
+    } catch (reason) {
+      setError(reason.message);
+      setState("error");
+      setConfirmingDelete(false);
     }
   }
 
@@ -338,14 +357,25 @@ function SupportWorkspace({
               </button>
             )}
             {request.status === "resolved" && (
-              <button
-                className="button secondary"
-                type="button"
-                disabled={state === "saving"}
-                onClick={() => transition(adminReopenSupportRequest)}
-              >
-                Reopen case
-              </button>
+              <>
+                <button
+                  className="button secondary"
+                  type="button"
+                  disabled={state === "saving"}
+                  onClick={() => transition(adminReopenSupportRequest)}
+                >
+                  Reopen case
+                </button>
+                <button
+                  className="button support-delete-button"
+                  type="button"
+                  disabled={state === "saving"}
+                  onClick={() => setConfirmingDelete(true)}
+                >
+                  <Trash2 size={16} aria-hidden="true" />
+                  Delete request
+                </button>
+              </>
             )}
           </div>
 
@@ -366,6 +396,52 @@ function SupportWorkspace({
           </button>
         </aside>
       </div>
+      {confirmingDelete && (
+        <div
+          className="support-delete-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && state !== "saving") {
+              setConfirmingDelete(false);
+            }
+          }}
+        >
+          <section
+            className="support-delete-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-support-request-title"
+          >
+            <h2 id="delete-support-request-title">Delete support request?</h2>
+            <p>
+              This will permanently delete the resolved request, its support
+              messages, and passenger feedback. This action cannot be undone.
+            </p>
+            <dl>
+              <div><dt>Reference</dt><dd>{request.reference}</dd></div>
+              <div><dt>Passenger</dt><dd>{request.passenger_name || request.passenger_email || "Passenger"}</dd></div>
+            </dl>
+            <div className="support-delete-actions">
+              <button
+                className="button secondary"
+                type="button"
+                disabled={state === "saving"}
+                onClick={() => setConfirmingDelete(false)}
+              >
+                Cancel
+              </button>
+              <button
+                className="button support-delete-confirm"
+                type="button"
+                disabled={state === "saving"}
+                onClick={deleteRequest}
+              >
+                {state === "saving" ? "Deleting..." : "Delete request"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </section>
   );
 }
@@ -498,11 +574,16 @@ export default function HumanSupport({
     ["Open tickets", summary?.open_tickets || 0],
     ["Resolved cases", summary?.resolved || 0],
   ];
-  const durationMetric = (seconds) => (
-    seconds == null ? "Not available" : `${seconds.toFixed(1)} seconds`
-  );
-  // Acceptance is easier to scan operationally in minutes, while resolution
-  // retains its existing seconds display and backend storage remains unchanged.
+  const durationMetric = (seconds) => {
+    if (seconds == null) return "Not available";
+
+    const totalMinutes = Math.round(seconds / 60);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+
+    return hours > 0 ? `${hours} hr ${minutes} min` : `${minutes} min`;
+  };
+  // Durations are formatted for display only; backend storage remains in seconds.
   const acceptanceMetric = (seconds) => (
     seconds == null
       ? "Not available"

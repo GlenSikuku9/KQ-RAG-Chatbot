@@ -94,6 +94,65 @@ class GroundedGenerationTests(unittest.TestCase):
         self.assertEqual(result.sources[0].chunk.text, "The allowance is 23 kg.")
         self.assertTrue(result.answer.endswith("Sources: [S1]"))
 
+    def test_power_bank_answers_keep_verified_sources_in_supported_languages(self):
+        policy = chunk(
+            text=(
+                "Power banks are spare batteries and are restricted to "
+                "carry-on baggage only."
+            ),
+        ).model_copy(
+            update={
+                "category": "Baggage Allowance Information",
+                "source_url": (
+                    "https://www.kenya-airways.com/en-ke/plan/"
+                    "baggage-information/baggage-allowance/"
+                ),
+            },
+        )
+        cases = (
+            (
+                "en",
+                "Can I carry a power bank in checked baggage?",
+                "No. Carry it in your carry-on baggage [S1].",
+            ),
+            (
+                "sw",
+                "Je, ninaweza kuweka power bank kwenye mzigo wa kupakiwa?",
+                "Hapana. Ibebe katika mzigo wa mkononi [S1].",
+            ),
+            (
+                "mixed",
+                "Je, can I put a power bank kwenye checked baggage?",
+                "Hapana, carry it kwa mzigo wa mkononi [S1].",
+            ),
+        )
+
+        for language, question, answer in cases:
+            with self.subTest(language=language):
+                prepared = build_context(
+                    retrieved((policy, 0.9), language=language),
+                    Settings(),
+                )
+                service, _, _ = self.service(prepared, answer)
+                result = service.answer(
+                    GroundedAnswerRequest(
+                        question=question,
+                        language=language,
+                    ),
+                )
+
+                self.assertEqual(result.decision, "context_available")
+                self.assertEqual(result.language, language)
+                self.assertEqual(
+                    [source.citation_id for source in result.sources],
+                    ["S1"],
+                )
+                self.assertEqual(
+                    result.sources[0].chunk.source_url,
+                    policy.source_url,
+                )
+                self.assertTrue(result.answer.endswith("Sources: [S1]"))
+
     def test_only_sources_actually_cited_by_the_answer_are_attached(self):
         first = chunk(identifier="one", text="The allowance is 23 kg.")
         second = chunk(identifier="two", text="A separate refund condition applies.").model_copy(
@@ -137,6 +196,11 @@ class GroundedGenerationTests(unittest.TestCase):
             ),
             (
                 "Taarifa haitoshi kuthibitisha sera hiyo.",
+                "fallback",
+            ),
+            (
+                "Samahani, lakini maelezo niliyopewa hayana habari kuhusu "
+                "sera hiyo.",
                 "fallback",
             ),
         )

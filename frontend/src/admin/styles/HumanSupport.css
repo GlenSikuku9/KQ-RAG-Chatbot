@@ -372,6 +372,79 @@
   margin-top: 1.25rem;
 }
 
+.support-delete-button,
+.support-delete-confirm {
+  color: #ffffff;
+  background: var(--admin-red);
+}
+
+.support-delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.support-delete-backdrop {
+  position: fixed;
+  z-index: 160;
+  inset: 0;
+  display: grid;
+  padding: 1rem;
+  place-items: center;
+  background: rgb(11 35 71 / 40%);
+}
+
+.support-delete-dialog {
+  width: min(30rem, 100%);
+  padding: 1.25rem;
+  border-radius: 0.85rem;
+  background: #ffffff;
+  box-shadow: 0 20px 55px rgb(11 35 71 / 22%);
+}
+
+.support-delete-dialog h2 {
+  margin: 0;
+  color: var(--admin-navy);
+}
+
+.support-delete-dialog > p {
+  color: var(--admin-muted);
+  line-height: 1.5;
+}
+
+.support-delete-dialog dl {
+  display: grid;
+  gap: 0.55rem;
+  padding-block: 0.8rem;
+  border-block: 1px solid var(--admin-border);
+}
+
+.support-delete-dialog dl div {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+.support-delete-dialog dt {
+  color: var(--admin-muted);
+  font-size: 0.72rem;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.support-delete-dialog dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.support-delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
 .support-feedback-summary {
   margin-top: 1.25rem;
   padding-top: 1rem;
