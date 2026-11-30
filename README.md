@@ -11,35 +11,41 @@ accept payments, change tickets, or replace official Kenya Airways channels.
 
 ## Main features
 
-- **Passenger chatbot:** Passengers can ask Kenya Airways support questions
-  through a responsive interface designed for mobile, laptop, and desktop use.
-- **Secure sign-in:** Passengers can register and sign in using an email and
-  password or their Google account through Firebase Authentication.
+- **Responsive passenger chatbot:** Passengers can ask Kenya Airways support
+  questions through an interface designed for mobile, laptop, and desktop use.
+- **Secure authentication and access control:** Passengers can register and
+  sign in using email and password or their Google account through Firebase
+  Authentication. Role-based access control protects passenger and
+  administrator functions.
 - **Multilingual conversations:** The chatbot supports English, Kiswahili, and
   questions that naturally combine both languages.
-- **Conversation history:** Signed-in passengers can revisit previous chats,
-  continue active conversations, end conversations, and submit feedback.
-- **Source-backed answers:** Policy answers are generated from the Kenya
-  Airways knowledge base and include references to the supporting sources.
+- **Persistent conversation management:** Signed-in passengers can revisit and
+  continue previous conversations; rename, pin, unpin, or delete saved chats;
+  end conversations; and submit feedback.
+- **Grounded, source-backed answers:** Policy responses are generated from
+  retrieved Kenya Airways evidence and include verified references to the
+  supporting sources. The chatbot requests clarification or returns a safe
+  fallback when sufficient evidence is unavailable.
 - **Intelligent query routing:** The system distinguishes greetings, questions
   about its capabilities, unsupported languages, booking requests, policy
   questions, and live flight-information enquiries, then sends each request to
   the appropriate handler.
-- **Live flight information:** Supported Kenya Airways flight schedule and
-  status enquiries are retrieved through the OAG Flight Info API.
+- **Live flight information:** Kenya Airways flight schedule and status
+  enquiries are handled separately through the OAG Flight Info API.
 - **Safe booking guidance:** The chatbot explains booking procedures and
   directs passengers to official booking channels instead of attempting to
   make bookings or process payments.
-- **Human support:** Passengers can request assistance from a person, while
-  administrators can accept, manage, respond to, and resolve support requests.
+- **Human-support workflow:** Passengers can request assistance from a person,
+  while administrators can accept, respond to, resolve, reopen, and delete
+  resolved support requests.
 - **Knowledge-base management:** Administrators can upload, process, edit,
   version, restore, and remove the documents used by the RAG system.
-- **Administration dashboard:** Authorized administrators can manage users and
-  AI models, inspect conversations, handle support requests, and review usage,
-  feedback, response-time, and operational statistics.
-- **Configurable AI models:** Administrators can use supported generation
-  models supplied through Groq and OpenRouter without changing the retrieval
-  pipeline.
+- **Administration and analytics:** Authorized administrators can manage users,
+  inspect conversations, manage AI models and human-support requests, and
+  review usage, feedback, response-time, language, and operational statistics.
+- **Configurable generation models:** Administrators can select the active
+  model from models configured through Groq or OpenRouter without changing the
+  retrieval pipeline.
 
 ## System architecture
 
