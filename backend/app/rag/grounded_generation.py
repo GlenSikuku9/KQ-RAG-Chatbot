@@ -107,10 +107,13 @@ _MARKDOWN_LINK_PATTERN = re.compile(
 _AUTOLINK_PATTERN = re.compile(r"<(?:https?://|www\.)[^>]+>", re.IGNORECASE)
 _RAW_URL_PATTERN = re.compile(r"(?<!\()\b(?:https?://|www\.)\S+", re.IGNORECASE)
 _INSUFFICIENT_EVIDENCE_START = re.compile(
-    r"^\s*(?:i (?:do not|don't) have enough|the evidence (?:does not|doesn't)|"
+    r"^\s*(?:(?:samahani|pole)[,;:]?\s*(?:lakini\s+)?)?"
+    r"(?:i (?:do not|don't) have enough|the evidence (?:does not|doesn't)|"
     r"i (?:cannot|can't) confirm|i could not find|there is not enough|"
     r"sina (?:taarifa|ushahidi) (?:wa )?kutosha|sijapata (?:taarifa|ushahidi)|"
-    r"siwezi kuthibitisha|evidence haitoshi|taarifa haitoshi)\b",
+    r"siwezi kuthibitisha|evidence haitoshi|taarifa haitoshi|"
+    r"(?:maelezo|taarifa|ushahidi).{0,80}"
+    r"(?:hayana|haina|hazina).{0,30}(?:habari|taarifa|ushahidi))\b",
     re.IGNORECASE,
 )
 _CLARIFICATION_START = re.compile(

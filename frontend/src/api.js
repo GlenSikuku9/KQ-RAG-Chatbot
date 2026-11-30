@@ -468,6 +468,14 @@ export const adminReopenSupportRequest = (user, requestId) => (
   )
 );
 
+export const adminDeleteSupportRequest = (user, requestId) => (
+  authenticatedRequest(
+    user,
+    `/admin/support/requests/${encodeURIComponent(requestId)}`,
+    { method: "DELETE" },
+  )
+);
+
 export const adminSendSupportMessage = (
   user,
   requestId,

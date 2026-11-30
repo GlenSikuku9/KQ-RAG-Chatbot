@@ -420,6 +420,35 @@ class SupportService:
             SupportStatus.IN_PROGRESS,
         )
 
+    def delete_resolved(
+        self,
+        request_id: str,
+    ) -> None:
+        """Permanently remove a resolved case and its support-only records."""
+        request = self.get(request_id)
+        if request.status != SupportStatus.RESOLVED:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                "Only resolved support requests can be deleted.",
+            )
+
+        with firestore_operation():
+            messages = list(
+                self.client.collection("support_messages").where(
+                    filter=FieldFilter(
+                        "request_id",
+                        "==",
+                        request_id,
+                    ),
+                ).stream(timeout=FIRESTORE_READ_TIMEOUT),
+            )
+            for snapshot in messages:
+                snapshot.reference.delete()
+            self.client.collection("support_feedback").document(
+                encode_document_id(request_id),
+            ).delete()
+            self._request_reference(request_id).delete()
+
     def _transition(
         self,
         request_id: str,

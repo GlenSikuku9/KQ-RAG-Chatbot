@@ -19,7 +19,28 @@ logger = logging.getLogger(__name__)
 # Kiswahili passenger wording to the English policy corpus. The passenger's
 # original question is still preserved for generation and audit records.
 _SWAHILI_QUERY_CONCEPTS = (
-    (re.compile(r"\bmizigo\b", re.IGNORECASE), "baggage allowance"),
+    (
+        re.compile(r"\b(?:mzigo|mizigo)\b", re.IGNORECASE),
+        "baggage allowance",
+    ),
+    (
+        re.compile(
+            r"\b(?:kupakiwa|kusajiliwa|uliopakiwa|iliyosajiliwa)\b",
+            re.IGNORECASE,
+        ),
+        "checked baggage",
+    ),
+    (
+        re.compile(
+            r"\b(?:mzigo|mizigo) (?:ya|wa) mkononi\b|\bkabinini\b",
+            re.IGNORECASE,
+        ),
+        "carry-on baggage",
+    ),
+    (
+        re.compile(r"\b(?:betri|power banks?)\b", re.IGNORECASE),
+        "battery",
+    ),
     (re.compile(r"\bdaraja la biashara\b", re.IGNORECASE), "business class"),
     (re.compile(r"\bulaya\b", re.IGNORECASE), "Europe"),
     (re.compile(r"\bkusahihisha jina\b", re.IGNORECASE), "name correction"),

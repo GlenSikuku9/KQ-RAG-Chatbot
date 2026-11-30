@@ -161,6 +161,17 @@ def reopen_support_request(
     return get_support_service().reopen(admin, request_id)
 
 
+@router.delete(
+    "/support/requests/{request_id}",
+)
+def delete_resolved_support_request(
+    request_id: str,
+    _: AuthenticatedUser = Depends(require_admin),
+) -> dict[str, bool | str]:
+    get_support_service().delete_resolved(request_id)
+    return {"deleted": True, "request_id": request_id}
+
+
 @router.post(
     "/support/requests/{request_id}/messages",
     response_model=SupportMessage,

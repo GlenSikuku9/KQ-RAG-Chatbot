@@ -336,6 +336,18 @@ function ChatMessage({ message }) {
 }
 
 
+function formatSupportDateTime(value) {
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(new Date(value));
+}
+
+
 function AgentMessage({ message }) {
   return (
     <article className="chat-message human-agent">
@@ -346,7 +358,7 @@ function AgentMessage({ message }) {
         <p>{message.message_text}</p>
       </div>
       <time className="support-message-time" dateTime={message.timestamp}>
-        {new Date(message.timestamp).toLocaleString()}
+        {formatSupportDateTime(message.timestamp)}
       </time>
     </article>
   );
@@ -360,7 +372,7 @@ function PassengerSupportMessage({ message }) {
         <p>{message.message_text}</p>
       </div>
       <time className="support-message-time" dateTime={message.timestamp}>
-        {new Date(message.timestamp).toLocaleString()}
+        {formatSupportDateTime(message.timestamp)}
       </time>
     </article>
   );

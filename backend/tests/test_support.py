@@ -161,12 +161,50 @@ class SupportLifecycleTests(unittest.TestCase):
         self.assertEqual(len(messages), 1)
         self.assertEqual(messages[0]["sender_type"], "customer")
 
+    def test_admin_can_delete_only_resolved_support_requests(self):
+        conversation = self.create_conversation()
+        request = self.create_request(conversation.conversation_id)
+
+        with self.assertRaises(HTTPException) as caught:
+            self.service.delete_resolved(request.request_id)
+        self.assertEqual(caught.exception.status_code, 409)
+
+        self.service.accept(self.agent, request.request_id)
+        self.service.send_message(
+            self.agent,
+            request.request_id,
+            SupportMessageCreate(
+                message_text="This case is now resolved.",
+                client_message_id="resolved-message",
+            ),
+            as_agent=True,
+        )
+        self.service.resolve(self.agent, request.request_id)
+        self.service.save_feedback(
+            self.passenger,
+            request.request_id,
+            SupportFeedbackCreate(rating=5, comment="Resolved."),
+        )
+
+        self.service.delete_resolved(request.request_id)
+
+        self.assertNotIn(
+            request.request_id,
+            self.client.records["support_requests"],
+        )
+        self.assertEqual(self.client.records["support_messages"], {})
+        self.assertNotIn(
+            request.request_id,
+            self.client.records["support_feedback"],
+        )
+
     def test_support_routes_are_published(self):
         paths = create_app().openapi()["paths"]
         self.assertIn("/api/v1/support/requests", paths)
         self.assertIn("/api/v1/support/availability", paths)
         self.assertIn("/api/v1/admin/support/requests", paths)
         self.assertIn("/api/v1/admin/support/summary", paths)
+        self.assertIn("delete", paths["/api/v1/admin/support/requests/{request_id}"])
 
 
 if __name__ == "__main__":
